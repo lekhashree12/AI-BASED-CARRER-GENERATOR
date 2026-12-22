@@ -1,0 +1,269 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Based Career Generator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2ff;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #3157a4;
+        }
+
+        p {
+            text-align: center;
+            color: #555;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #3157a4;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1d3d7c;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #eef2ff;
+            border-radius: 10px;
+        }
+
+        .career {
+            background: white;
+            padding: 15px;
+            margin-top: 12px;
+            border-radius: 8px;
+        }
+
+        .career h3 {
+            color: #3157a4;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Career Generator</h1>
+
+    <p>Discover the right career path based on your skills and interests!</p>
+
+    <form id="careerForm">
+
+        <label>Name</label>
+        <input type="text" id="name" placeholder="Enter your name" required>
+
+        <label>Educational Qualification</label>
+        <select id="education" required>
+            <option value="">Select Education</option>
+            <option>Higher Secondary</option>
+            <option>Diploma</option>
+            <option>Undergraduate</option>
+            <option>Postgraduate</option>
+        </select>
+
+        <label>Area of Interest</label>
+        <select id="interest" required>
+            <option value="">Select Interest</option>
+            <option value="technology">Technology</option>
+            <option value="data">Data Science</option>
+            <option value="design">Design</option>
+            <option value="business">Business</option>
+            <option value="health">Healthcare</option>
+            <option value="communication">Communication</option>
+        </select>
+
+        <label>Your Skills</label>
+        <input type="text" id="skills"
+        placeholder="Example: Python, Java, Communication" required>
+
+        <button type="submit">Generate Career</button>
+
+    </form>
+
+    <div id="result">
+        <h2 id="heading"></h2>
+        <div id="careerList"></div>
+    </div>
+
+</div>
+
+<script>
+
+const careers = [
+
+    {
+        name: "Data Analyst",
+        interests: ["data", "technology", "business"],
+        skills: ["python", "excel", "sql", "statistics"],
+        description: "Analyzes data and generates useful insights for decision-making."
+    },
+
+    {
+        name: "Software Developer",
+        interests: ["technology"],
+        skills: ["java", "python", "javascript", "programming"],
+        description: "Develops software applications and websites."
+    },
+
+    {
+        name: "AI Engineer",
+        interests: ["technology", "data"],
+        skills: ["python", "machine learning", "mathematics"],
+        description: "Develops intelligent systems using Artificial Intelligence."
+    },
+
+    {
+        name: "UI/UX Designer",
+        interests: ["design", "technology"],
+        skills: ["creativity", "design", "figma"],
+        description: "Designs attractive and user-friendly digital experiences."
+    },
+
+    {
+        name: "Business Analyst",
+        interests: ["business", "data"],
+        skills: ["excel", "communication", "analysis"],
+        description: "Studies business data and suggests improvements."
+    },
+
+    {
+        name: "Digital Marketer",
+        interests: ["business", "communication"],
+        skills: ["creativity", "communication", "social media"],
+        description: "Promotes products and services through digital platforms."
+    },
+
+    {
+        name: "Content Writer",
+        interests: ["communication", "design"],
+        skills: ["writing", "creativity", "research"],
+        description: "Creates informative and engaging written content."
+    },
+
+    {
+        name: "Healthcare Professional",
+        interests: ["health"],
+        skills: ["biology", "communication", "teamwork"],
+        description: "Works to support people's health and well-being."
+    }
+
+];
+
+document.getElementById("careerForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let name = document.getElementById("name").value;
+
+    let interest = document.getElementById("interest").value;
+
+    let skills = document.getElementById("skills").value.toLowerCase()
+        .split(",")
+        .map(skill => skill.trim())
+        .filter(skill => skill !== "");
+
+    let rankedCareers = careers.map(career => {
+
+        let score = 0;
+
+        if (career.interests.includes(interest)) {
+            score += 2;
+        }
+
+        skills.forEach(skill => {
+            if (career.skills.some(required =>
+                required.includes(skill) || skill.includes(required)
+            )) {
+                score++;
+            }
+        });
+
+        return {
+            ...career,
+            score: score
+        };
+
+    });
+
+    rankedCareers.sort((a, b) => b.score - a.score);
+
+    let topCareers = rankedCareers.slice(0, 3);
+
+    document.getElementById("heading").innerText =
+        "Hello " + name + "! Your Career Suggestions";
+
+    let output = "";
+
+    topCareers.forEach((career, index) => {
+
+        output += `
+            <div class="career">
+
+                <h3>${index + 1}. ${career.name}</h3>
+
+                <p>${career.description}</p>
+
+                <p><b>Matching Score:</b> ${career.score}</p>
+
+            </div>
+        `;
+
+    });
+
+    document.getElementById("careerList").innerHTML = output;
+
+    document.getElementById("result").style.display = "block";
+
+});
+
+</script>
+
+</body>
+</html>
+```
